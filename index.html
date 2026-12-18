@@ -43,11 +43,25 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media (min-aspect-ratio:1/1){.wrap{height:100vh;min-height:0;grid-template-rows:auto 1fr;padding:1.4vw 2.4vw}.stage,.side{min-height:0}}
 @media (max-aspect-ratio:1/1){.tile svg{width:66%}.rc svg{width:60%}.wrap{grid-template-columns:1fr;padding:14px;gap:14px}header{flex-direction:column;text-align:center}.tools{justify-content:center}
 .big{width:min(64vw,40vh)}.stage{padding:16px;border-radius:22px}.board{gap:6px}.tile div{font-size:8.5px}.panel{padding:12px}.panel h3{font-size:13px;margin-bottom:8px}.rc div{font-size:8px}.recent{gap:6px}.btn{font-size:13px;padding:.6em 1em}.draw{font-size:20px}.bingo{font-size:22px}.name{font-size:40px}}
+
+/* ===== Mobile fit + Rules (JoyfulLaneCo audit) ===== */
+.board{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tile{min-width:0;overflow:hidden}
+.tile div{overflow-wrap:anywhere;max-width:100%}
+.rulesbtn{font-family:Poppins;font-weight:800;border-radius:999px;cursor:pointer;padding:.7em 1.2em;font-size:clamp(13px,1vw,18px);background:#2E2534;color:var(--gold);border:2px solid var(--gold)}
+.rmodal{position:fixed;inset:0;background:rgba(20,17,24,.88);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+.rmodal.on{display:flex}
+.rbox{background:#221C27;border:3px solid var(--gold);border-radius:22px;padding:20px;max-width:540px;width:100%;color:#fff}
+.rbox h2{margin:0 0 10px;text-align:center;color:var(--gold);font-family:'Luckiest Guy';letter-spacing:2px;font-weight:400;font-size:34px}
+.rbox ol{margin:0 0 16px;padding-left:24px;line-height:1.5;font-size:16px}
+.rbox .c{text-align:center}
+@media (max-width:480px){.rulesbtn{font-size:13px;padding:.6em 1em}}
 </style></head><body>
+<div class="rmodal" id="rmodal" onclick="if(event.target===this)this.classList.remove('on')"><div class="rbox" role="dialog" aria-label="How to play"><h2>HOW TO PLAY</h2><ol><li>Give everyone a bingo card and something to cover the squares.</li><li>Tap <b>Draw Next</b> (or press Spacebar) to call an item out loud.</li><li>Players cover that item on their card. First to complete a line shouts <b>BINGO!</b> &mdash; tap the BINGO! button to celebrate.</li></ol><div class="c"><button class="btn draw" onclick="document.getElementById('rmodal').classList.remove('on')">Let's Play!</button></div></div></div>
 <canvas id="cf"></canvas><div class="toast" id="toast"><div>BINGO!</div></div>
 <div class="wrap">
 <header><div class="logo"><div class="s">Happy New Year 2027</div><div class="t">NEW YEARS EVE <span>BINGO</span></div></div>
-<div class="tools"><button class="btn" id="snd">&#128266; Sound On</button><select class="btn" id="auto" aria-label="Auto-Draw"><option value="0">Auto-Draw: Off</option><option value="5">Auto-Draw: 5s</option><option value="10">Auto-Draw: 10s</option><option value="15">Auto-Draw: 15s</option></select><button class="btn" id="fs">&#9974; Full Screen</button><button class="btn" id="reset">&#8635; New Game</button></div></header>
+<div class="tools"><button class="btn" id="snd">&#128266; Sound On</button><select class="btn" id="auto" aria-label="Auto-Draw"><option value="0">Auto-Draw: Off</option><option value="5">Auto-Draw: 5s</option><option value="10">Auto-Draw: 10s</option><option value="15">Auto-Draw: 15s</option></select><button class="btn" id="fs">&#9974; Full Screen</button><button class="rulesbtn" id="rulesBtn">? Rules</button><button class="btn" id="reset">&#8635; New Game</button></div></header>
 <section class="stage"><div class="count" id="count">Ready to play &bull; 30 items</div>
 <div class="big" id="big"></div><div class="name" id="name">LET'S PLAY!</div>
 <div class="hint" id="hint">Tap Draw Next or press the Spacebar to call the first item</div>
@@ -85,6 +99,7 @@ function confetti(){cv.width=innerWidth;cv.height=innerHeight;const cols=['#F4C8
 for(let i=0;i<260;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*6,vy:2+Math.random()*5,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:6+Math.random()*8,h:4+Math.random()*6,c:cols[i%cols.length]});
 if(!anim)loop()}
 function loop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});parts=parts.filter(p=>p.y<cv.height+30);if(parts.length)anim=requestAnimationFrame(loop);else{anim=null;cx.clearRect(0,0,cv.width,cv.height)}}
+$('rulesBtn').onclick=()=>$('rmodal').classList.add('on');
 $('bingo').onclick=()=>{confetti();fanfare();$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)};
 $('toast').onclick=()=>$('toast').classList.remove('show');
 const q=new URLSearchParams(location.search);if(q.has('demo')){const n=Math.min(30,+q.get('demo')||8);st.order=st.deck.slice(0,n)}
